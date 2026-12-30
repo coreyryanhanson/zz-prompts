@@ -7,7 +7,10 @@ export interface Prompt {
 	body: string;
 }
 
-export function parsePrompt(text: string): { description?: string; body: string } {
+export function parsePrompt(text: string): {
+	description?: string;
+	body: string;
+} {
 	const trimmed = text.replace(/^\uFEFF/, "");
 	if (trimmed.startsWith("---\n") || trimmed.startsWith("---\r\n")) {
 		const lines = trimmed.split(/\r?\n/);
@@ -20,7 +23,10 @@ export function parsePrompt(text: string): { description?: string; body: string 
 					description = match[1].trim().replace(/^['"]|['"]$/g, "");
 				}
 			}
-			const body = lines.slice(end + 1).join("\n").replace(/^\r?\n+/, "");
+			const body = lines
+				.slice(end + 1)
+				.join("\n")
+				.replace(/^\r?\n+/, "");
 			return { description, body };
 		}
 	}
@@ -41,9 +47,15 @@ export function loadPrompts(dir: string): Map<string, Prompt> {
 		.filter((file) => file.endsWith(".md"))
 		.sort((a, b) => a.localeCompare(b));
 	for (const file of files) {
-		const { description, body } = parsePrompt(readFileSync(path.join(dir, file), "utf-8"));
+		const { description, body } = parsePrompt(
+			readFileSync(path.join(dir, file), "utf-8"),
+		);
 		const name = file.slice(0, -3);
-		prompts.set(name, { name, summary: oneLine(description?.trim() || firstLine(body)), body });
+		prompts.set(name, {
+			name,
+			summary: oneLine(description?.trim() || firstLine(body)),
+			body,
+		});
 	}
 	return prompts;
 }

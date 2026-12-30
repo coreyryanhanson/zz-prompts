@@ -30,7 +30,8 @@ export function renderHelp(prompts: Map<string, Prompt>): string {
 	const nameWidth = Math.max(0, ...list.map((row) => row.prompt.name.length));
 	const formWidth = Math.max(0, ...list.map((row) => row.label.length));
 	const rows = list.map(
-		({ prompt, label }) => `  ${prompt.name.padEnd(nameWidth)}  ${label.padEnd(formWidth)}  ${prompt.summary}`,
+		({ prompt, label }) =>
+			`  ${prompt.name.padEnd(nameWidth)}  ${label.padEnd(formWidth)}  ${prompt.summary}`,
 	);
 	return [
 		"Usage: /zz <prompt name> [-- <text>]",

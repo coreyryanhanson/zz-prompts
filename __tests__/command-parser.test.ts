@@ -1,14 +1,16 @@
-import { test } from "node:test";
+import { test } from "vitest";
 import assert from "node:assert/strict";
 import * as path from "node:path";
-import { loadPrompts, type Prompt } from "./prompt-loader.ts";
-import { completePromptName, parseCommand } from "./command-parser.ts";
+import { loadPrompts, type Prompt } from "../prompt-loader.ts";
+import { completePromptName, parseCommand } from "../command-parser.ts";
 
-const prompts = loadPrompts(path.join(import.meta.dirname, "prompts"));
+const prompts = loadPrompts(path.join(import.meta.dirname, "..", "prompts"));
 
 function send(input: string): { name: string; text: string } | undefined {
 	const result = parseCommand(input, prompts);
-	return result.kind === "send" ? { name: result.prompt.name, text: result.text } : undefined;
+	return result.kind === "send"
+		? { name: result.prompt.name, text: result.text }
+		: undefined;
 }
 
 function isError(input: string): boolean {
@@ -40,7 +42,10 @@ test("no-argument prompts", () => {
 
 test("required-text prompts", () => {
 	for (const name of ["clearwin", "foldin", "unpack"]) {
-		assert.deepEqual(send(`${name} -- fix the thing`), { name, text: "fix the thing" });
+		assert.deepEqual(send(`${name} -- fix the thing`), {
+			name,
+			text: "fix the thing",
+		});
 		assert.ok(isError(name));
 		assert.ok(isError(`${name} --`));
 		assert.ok(isError(`${name} --   `));
@@ -53,7 +58,10 @@ test("optional-text prompt", () => {
 	assert.deepEqual(send("lspcheck"), { name: "lspcheck", text: "" });
 	assert.deepEqual(send("lspcheck --"), { name: "lspcheck", text: "" });
 	assert.deepEqual(send("lspcheck --   "), { name: "lspcheck", text: "" });
-	assert.deepEqual(send("lspcheck -- src/app.ts"), { name: "lspcheck", text: "src/app.ts" });
+	assert.deepEqual(send("lspcheck -- src/app.ts"), {
+		name: "lspcheck",
+		text: "src/app.ts",
+	});
 	assert.ok(isError("lspcheck src/app.ts"));
 	assert.ok(isError("lspcheck src -- app.ts"));
 });
@@ -85,35 +93,53 @@ test("completion offers prompt names with summaries and no values", () => {
 		all?.map((item) => item.value),
 		["checkagain", "clearwin", "coherency", "foldin", "lspcheck", "unpack"],
 	);
-	assert.ok(all?.every((item) => item.label === item.value && item.description.length > 0));
-	assert.deepEqual(completePromptName("cl", prompts)?.map((item) => item.value), ["clearwin"]);
+	assert.ok(
+		all?.every(
+			(item) => item.label === item.value && item.description.length > 0,
+		),
+	);
+	assert.deepEqual(
+		completePromptName("cl", prompts)?.map((item) => item.value),
+		["clearwin"],
+	);
 	assert.equal(completePromptName("Clear", prompts), null);
 	assert.equal(completePromptName("lspcheck -- src", prompts), null);
 	assert.equal(completePromptName("--help", prompts), null);
-	assert.deepEqual(completePromptName("clearwin ", prompts)?.map((item) => item.value), [
-		"clearwin --",
-		"clearwin --help",
-	]);
-	assert.deepEqual(completePromptName("clearwin", prompts)?.map((item) => item.value), [
-		"clearwin --",
-		"clearwin --help",
-	]);
-	assert.deepEqual(completePromptName("clearwin --h", prompts)?.map((item) => item.value), [
-		"clearwin --help",
-	]);
+	assert.deepEqual(
+		completePromptName("clearwin ", prompts)?.map((item) => item.value),
+		["clearwin --", "clearwin --help"],
+	);
+	assert.deepEqual(
+		completePromptName("clearwin", prompts)?.map((item) => item.value),
+		["clearwin --", "clearwin --help"],
+	);
+	assert.deepEqual(
+		completePromptName("clearwin --h", prompts)?.map((item) => item.value),
+		["clearwin --help"],
+	);
 	assert.equal(completePromptName("clearwin --", prompts), null);
-	assert.deepEqual(completePromptName("checkagain ", prompts)?.map((item) => item.value), [
-		"checkagain --help",
-	]);
+	assert.deepEqual(
+		completePromptName("checkagain ", prompts)?.map((item) => item.value),
+		["checkagain --help"],
+	);
 	assert.equal(completePromptName("nope ", prompts), null);
-	assert.deepEqual(completePromptName("clearwin  --h", prompts)?.map((item) => item.value), [
-		"clearwin --help",
-	]);
+	assert.deepEqual(
+		completePromptName("clearwin  --h", prompts)?.map((item) => item.value),
+		["clearwin --help"],
+	);
 });
 
 test("argument forms derive from prompt bodies", () => {
-	const custom: Prompt = { name: "x", summary: "x", body: "make ${@:+ for: $@} now" };
-	assert.deepEqual(parseCommand("x --", new Map([["x", custom]])), { kind: "send", prompt: custom, text: "" });
+	const custom: Prompt = {
+		name: "x",
+		summary: "x",
+		body: "make ${@:+ for: $@} now",
+	};
+	assert.deepEqual(parseCommand("x --", new Map([["x", custom]])), {
+		kind: "send",
+		prompt: custom,
+		text: "",
+	});
 	const req: Prompt = { name: "y", summary: "y", body: "do $@" };
 	assert.equal(parseCommand("y", new Map([["y", req]])).kind, "error");
 	const none: Prompt = { name: "z", summary: "z", body: "just do it" };

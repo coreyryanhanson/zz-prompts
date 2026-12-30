@@ -8,5 +8,11 @@
 		"target": "esnext",
 		"types": ["node"]
 	},
-	"include": ["index.ts", "prompt-loader.ts", "prompt-loader.test.ts", "command-parser.ts", "command-parser.test.ts", "prompt-render.ts", "prompt-render.test.ts"]
+	"include": [
+		"index.ts",
+		"prompt-loader.ts",
+		"command-parser.ts",
+		"prompt-render.ts",
+		"__tests__/**/*.ts"
+	]
 }

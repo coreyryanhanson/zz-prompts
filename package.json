@@ -4,13 +4,47 @@
 	"private": true,
 	"type": "module",
 	"scripts": {
-		"test": "node --test prompt-loader.test.ts command-parser.test.ts prompt-render.test.ts"
+		"test": "vitest run",
+		"lint": "oxlint --deny-warnings",
+		"fmt": "oxfmt",
+		"fmt:check": "oxfmt --check",
+		"lint:md": "prettier --check \"**/*.md\" && markdownlint-cli2 \"**/*.md\" \"!prompts/**\"",
+		"lint:json": "prettier --check \"**/*.{json,jsonc,yml,yaml}\"",
+		"fmt:md": "prettier --write \"**/*.md\"",
+		"fmt:json": "prettier --write \"**/*.{json,jsonc,yml,yaml}\"",
+		"prepare": "husky"
 	},
 	"pi": {
-		"extensions": ["index.ts"]
+		"extensions": [
+			"index.ts"
+		]
 	},
 	"devDependencies": {
 		"@earendil-works/pi-coding-agent": "file:/root/.nvm/versions/node/v24.22.1/lib/node_modules/@earendil-works/pi-coding-agent",
-		"@types/node": "^22.0.0"
+		"@types/node": "^22.0.0",
+		"husky": "9.1.7",
+		"lint-staged": "17.7.0",
+		"markdownlint-cli2": "0.24.2",
+		"node-repo-tooling": "github:coreyryanhanson/node-repo-tooling#v0.1.1",
+		"oxfmt": "0.82.0",
+		"oxlint": "1.97.0",
+		"prettier": "3.10.2",
+		"vitest": "5.1.2"
+	},
+	"lint-staged": {
+		"*.{ts,mts,cts,js,mjs,cjs}": [
+			"oxfmt",
+			"oxlint --fix --deny-warnings"
+		],
+		"**/*.json": [
+			"prettier --write"
+		],
+		"**/*.{jsonc,yml,yaml}": [
+			"prettier --write"
+		],
+		"**/*.md": [
+			"prettier --write",
+			"markdownlint-cli2 --no-globs"
+		]
 	}
 }

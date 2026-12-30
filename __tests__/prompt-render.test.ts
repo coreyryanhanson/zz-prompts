@@ -1,10 +1,14 @@
-import { test } from "node:test";
+import { test } from "vitest";
 import assert from "node:assert/strict";
 import * as path from "node:path";
-import { loadPrompts, type Prompt } from "./prompt-loader.ts";
-import { expandPrompt, renderHelp, renderPromptHelp } from "./prompt-render.ts";
+import { loadPrompts, type Prompt } from "../prompt-loader.ts";
+import {
+	expandPrompt,
+	renderHelp,
+	renderPromptHelp,
+} from "../prompt-render.ts";
 
-const prompts = loadPrompts(path.join(import.meta.dirname, "prompts"));
+const prompts = loadPrompts(path.join(import.meta.dirname, "..", "prompts"));
 const get = (name: string): Prompt => {
 	const prompt = prompts.get(name);
 	assert.ok(prompt, `missing prompt ${name}`);
@@ -34,7 +38,9 @@ test("optional placeholder drops the phrase when text is empty", () => {
 test("optional placeholder inserts the given targets once", () => {
 	const out = expandPrompt(get("lspcheck"), "src/app.ts $@ ${@:+ for: $@}");
 	assert.ok(
-		out.includes("diagnostic picture for: src/app.ts $@ ${@:+ for: $@} (default: this workspace)."),
+		out.includes(
+			"diagnostic picture for: src/app.ts $@ ${@:+ for: $@} (default: this workspace).",
+		),
 	);
 });
 

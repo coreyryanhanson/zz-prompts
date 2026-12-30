@@ -35,14 +35,18 @@ function flagCompletions(
 	prompt: Prompt,
 	typed: string,
 ): CompletionItem[] | null {
-	const tokens = argumentForm(prompt) === "none" ? ["--help"] : ["--", "--help"];
+	const tokens =
+		argumentForm(prompt) === "none" ? ["--help"] : ["--", "--help"];
 	if (tokens.includes(typed)) return null;
 	const items = tokens
 		.filter((token) => token.startsWith(typed))
 		.map((token) => ({
 			value: `${name} ${token}`,
 			label: token,
-			description: token === "--help" ? "Show this prompt's help" : "Separate prompt input",
+			description:
+				token === "--help"
+					? "Show this prompt's help"
+					: "Separate prompt input",
 		}));
 	return items.length > 0 ? items : null;
 }
@@ -63,11 +67,18 @@ export function completePromptName(
 	const items = [...prompts.values()]
 		.filter((prompt) => prompt.name.startsWith(prefix))
 		.sort((a, b) => a.name.localeCompare(b.name))
-		.map((prompt) => ({ value: prompt.name, label: prompt.name, description: prompt.summary }));
+		.map((prompt) => ({
+			value: prompt.name,
+			label: prompt.name,
+			description: prompt.summary,
+		}));
 	return items.length > 0 ? items : null;
 }
 
-export function parseCommand(input: string, prompts: Map<string, Prompt>): ParsedCommand {
+export function parseCommand(
+	input: string,
+	prompts: Map<string, Prompt>,
+): ParsedCommand {
 	const trimmed = input.trimStart();
 	if (trimmed === "" || /^--help(\s|$)/.test(trimmed)) {
 		return { kind: "help" };
@@ -79,7 +90,10 @@ export function parseCommand(input: string, prompts: Map<string, Prompt>): Parse
 
 	const prompt = prompts.get(name);
 	if (!prompt) {
-		return { kind: "error", message: `Unknown prompt "${name}". Try /zz --help.` };
+		return {
+			kind: "error",
+			message: `Unknown prompt "${name}". Try /zz --help.`,
+		};
 	}
 
 	const separator = findSeparator(rest);
@@ -93,7 +107,10 @@ export function parseCommand(input: string, prompts: Map<string, Prompt>): Parse
 
 	if (form === "none") {
 		if (extraBefore || separator !== undefined) {
-			return { kind: "error", message: `"${name}" takes no input. See /zz ${name} --help.` };
+			return {
+				kind: "error",
+				message: `"${name}" takes no input. See /zz ${name} --help.`,
+			};
 		}
 		return { kind: "send", prompt, text: "" };
 	}
