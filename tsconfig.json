@@ -1,0 +1,12 @@
+{
+	"compilerOptions": {
+		"strict": true,
+		"noEmit": true,
+		"skipLibCheck": true,
+		"allowImportingTsExtensions": true,
+		"module": "nodenext",
+		"target": "esnext",
+		"types": ["node"]
+	},
+	"include": ["index.ts", "prompt-loader.ts", "prompt-loader.test.ts", "command-parser.ts", "command-parser.test.ts", "prompt-render.ts", "prompt-render.test.ts"]
+}
