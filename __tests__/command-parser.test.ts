@@ -87,11 +87,18 @@ test("unknown names", () => {
 	assert.match(result.kind === "error" ? result.message : "", /\/zz --help/);
 });
 
-test("completion offers prompt names with summaries and no values", () => {
+test("completion offers prompt names with summaries and the required separator", () => {
 	const all = completePromptName("", prompts);
 	assert.deepEqual(
 		all?.map((item) => item.value),
-		["checkagain", "clearwin", "coherency", "foldin", "lspcheck", "unpack"],
+		[
+			"checkagain",
+			"clearwin --",
+			"coherency",
+			"foldin --",
+			"lspcheck",
+			"unpack --",
+		],
 	);
 	assert.ok(
 		all?.every(
@@ -100,7 +107,11 @@ test("completion offers prompt names with summaries and no values", () => {
 	);
 	assert.deepEqual(
 		completePromptName("cl", prompts)?.map((item) => item.value),
-		["clearwin"],
+		["clearwin --"],
+	);
+	assert.deepEqual(
+		completePromptName("ls", prompts)?.map((item) => item.value),
+		["lspcheck"],
 	);
 	assert.equal(completePromptName("Clear", prompts), null);
 	assert.equal(completePromptName("lspcheck -- src", prompts), null);

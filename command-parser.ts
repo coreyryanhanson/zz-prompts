@@ -67,11 +67,15 @@ export function completePromptName(
 	const items = [...prompts.values()]
 		.filter((prompt) => prompt.name.startsWith(prefix))
 		.sort((a, b) => a.name.localeCompare(b.name))
-		.map((prompt) => ({
-			value: prompt.name,
-			label: prompt.name,
-			description: prompt.summary,
-		}));
+		.map((prompt) => {
+			const value =
+				argumentForm(prompt) === "required" ? `${prompt.name} --` : prompt.name;
+			return {
+				value,
+				label: value,
+				description: prompt.summary,
+			};
+		});
 	return items.length > 0 ? items : null;
 }
 
