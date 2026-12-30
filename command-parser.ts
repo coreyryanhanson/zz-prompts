@@ -41,7 +41,7 @@ function flagCompletions(
 	const items = tokens
 		.filter((token) => token.startsWith(typed))
 		.map((token) => ({
-			value: `${name} ${token}`,
+			value: `${name} ${token}${token === "--" ? " " : ""}`,
 			label: token,
 			description:
 				token === "--help"
@@ -68,11 +68,10 @@ export function completePromptName(
 		.filter((prompt) => prompt.name.startsWith(prefix))
 		.sort((a, b) => a.name.localeCompare(b.name))
 		.map((prompt) => {
-			const value =
-				argumentForm(prompt) === "required" ? `${prompt.name} --` : prompt.name;
+			const required = argumentForm(prompt) === "required";
 			return {
-				value,
-				label: value,
+				value: required ? `${prompt.name} -- ` : prompt.name,
+				label: required ? `${prompt.name} --` : prompt.name,
 				description: prompt.summary,
 			};
 		});

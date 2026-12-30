@@ -93,21 +93,22 @@ test("completion offers prompt names with summaries and the required separator",
 		all?.map((item) => item.value),
 		[
 			"checkagain",
-			"clearwin --",
+			"clearwin -- ",
 			"coherency",
-			"foldin --",
+			"foldin -- ",
 			"lspcheck",
-			"unpack --",
+			"unpack -- ",
 		],
 	);
 	assert.ok(
 		all?.every(
-			(item) => item.label === item.value && item.description.length > 0,
+			(item) =>
+				item.label === item.value.trimEnd() && item.description.length > 0,
 		),
 	);
 	assert.deepEqual(
 		completePromptName("cl", prompts)?.map((item) => item.value),
-		["clearwin --"],
+		["clearwin -- "],
 	);
 	assert.deepEqual(
 		completePromptName("ls", prompts)?.map((item) => item.value),
@@ -118,11 +119,11 @@ test("completion offers prompt names with summaries and the required separator",
 	assert.equal(completePromptName("--help", prompts), null);
 	assert.deepEqual(
 		completePromptName("clearwin ", prompts)?.map((item) => item.value),
-		["clearwin --", "clearwin --help"],
+		["clearwin -- ", "clearwin --help"],
 	);
 	assert.deepEqual(
 		completePromptName("clearwin", prompts)?.map((item) => item.value),
-		["clearwin --", "clearwin --help"],
+		["clearwin -- ", "clearwin --help"],
 	);
 	assert.deepEqual(
 		completePromptName("clearwin --h", prompts)?.map((item) => item.value),
